@@ -3,7 +3,7 @@
 import re
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
-_TOKEN_RE = re.compile(r"[A-Za-z0-9]+(?:[-'][A-Za-z0-9]+)?")
+_TOKEN_RE = re.compile(r"[^\W_]+(?:[-'][^\W_]+)?", re.UNICODE)
 
 _IRREGULAR_LEMMAS: dict[str, str] = {
     "ran": "run",
