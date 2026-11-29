@@ -1,0 +1,20 @@
+Distributed Systems Lecture 4: Consensus and Raft
+Date: 2026-11-18
+
+1. Why Consensus Matters
+Distributed databases replicate state across multiple nodes so the system survives machine failures.
+Without a consensus protocol, two nodes can accept conflicting writes (split-brain).
+CAP theorem states that during a network partition, a system must choose between consistency and availability.
+
+2. How Raft Works
+Raft breaks consensus into three sub-problems: leader election, log replication, and safety.
+- Every server is in one of three states: Leader, Follower, or Candidate.
+- Heartbeats prevent followers from starting unnecessary elections.
+- A log entry is committed once a majority (quorum) of nodes have written it to disk.
+- Terms act as a logical clock to detect stale leaders (e.g., a partitioned node).
+
+3. Key Takeaways & Study Tasks
+- Remember: Raft is designed to be easier to understand than Paxos while offering equivalent safety.
+- Need to review the leader completeness proof before the midterm on 10 Dec.
+- Follow up with TA about lab 3 starter code by Wednesday.
+- Must implement RequestVote RPC and AppendEntries RPC in Python for the assignment.
