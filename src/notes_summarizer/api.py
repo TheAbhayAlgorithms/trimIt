@@ -1,8 +1,15 @@
 """FastAPI application exposing summarization endpoints and serving the web UI."""
 
 from pathlib import Path
+import sys
 from tempfile import NamedTemporaryFile
 from typing import Any
+
+_SRC_DIR = str(Path(__file__).resolve().parent.parent)
+_ROOT_DIR = str(Path(__file__).resolve().parent.parent.parent)
+for _p in (_SRC_DIR, _ROOT_DIR):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
