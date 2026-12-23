@@ -1,109 +1,57 @@
-# Notes Summarizer
+# Notes Summarizer (`trimIt`)
 
-An **offline-first, traceable Notes Summarizer** built in Python 3.11+.  
-Takes raw pasted text, `.txt`, `.md`, or `.pdf` files and produces:
-1. A short extractive (or optional local LLM) summary
-2. Key points
-3. Structured action items (task, owner, due date, completion status)
-4. Keywords / topics & recorded decisions
-5. **Exact source line numbers (`[L12]`)** for every output item
+Offline-first, traceable Notes Summarizer built in Python 3.11+ with extractive TextRank, optional local LLM support, and a FastAPI web interface.
 
-Everything runs **100% locally and free** — no paid APIs, no API keys, no database.
+## Key Features
 
----
+- **Multi-Format Input**: Accepts raw pasted text, `.txt`, `.md`, and `.pdf` (`pypdf`) files.
+- **Traceable Extractive Summarization**: Uses `scikit-learn` and `networkx` (TextRank) to produce summaries, key points, action items, and topics with source line numbers (`[L12]`).
+- **Web API & UI**: FastAPI + Uvicorn backend (`src/notes_summarizer/api.py`) with static `web/` interface.
 
-## Architecture
+## Tech Stack
 
-```mermaid
-flowchart LR
-    Input["Pasted Text / .txt / .md / .pdf"] --> Ingest["Ingestion (loaders.py, cleaner.py)"]
-    Ingest --> Prep["Preprocessing (segmenter.py, tokenizer.py, chunker.py)"]
-    Prep --> Sum["Summarizer (TextRank or Optional Ollama + Fallback)"]
-    Prep --> Ext["Extractors (action_items.py, keywords.py, decisions.py)"]
-    Sum --> Ver["Verification (grounding.py, checker.py)"]
-    Ext --> Ver
-    Ver --> Pipe["pipeline.py"]
-    Pipe --> CLI["cli.py"]
-    Pipe --> API["api.py (FastAPI)"]
-    API --> UI["web/ (Single-Page UI)"]
-```
+- **Language**: Python 3.11+
+- **NLP & Web**: `scikit-learn`, `networkx`, `pypdf`, `fastapi`, `uvicorn`, `httpx`, `python-multipart`
+- **Testing**: `pytest`
 
----
+## Prerequisites
 
-## Installation
+- Python 3.11+
+
+## Installation & Running
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+git clone https://github.com/TheAbhayAlgorithms/trimIt.git
+cd trimIt
 pip install -r requirements.txt
-pip install -e . --no-build-isolation --no-deps
+uvicorn src.notes_summarizer.api:app --reload
 ```
 
-### Optional: Local LLM via Ollama
-
-The core works completely without an LLM using TF-IDF + TextRank. To enable optional local abstractive summarization:
+## Tests
 
 ```bash
-# 1. Install Ollama (macOS: brew install ollama, or download from https://ollama.com)
-# 2. Start the local server
-ollama serve
-
-# 3. Pull a small free instruct model (3B-8B)
-ollama pull llama3.2:3b
+pytest
 ```
 
-If Ollama is not running, `FallbackSummarizer` silently falls back to `TextRankSummarizer`.
+## Folder Structure
 
----
-
-## Usage
-
-### 1. Command Line (CLI)
-
-```bash
-# Summarize a markdown file (all sections)
-python -m notes_summarizer summarize samples/meeting_notes.md
-
-# Extract only action items with short summary setting
-python -m notes_summarizer summarize samples/meeting_notes.md --length short --mode actions
-
-# Summarize pasted text as JSON
-python -m notes_summarizer summarize --text "Priya will fix the PDF bug by Friday." --json
-
-# Use optional local Ollama LLM
-python -m notes_summarizer summarize samples/study_notes.txt --use-llm --model llama3.2:3b
+```text
+.
+├── docs/               # Documentation
+├── samples/            # Sample input notes
+├── src/                # notes_summarizer Python package and FastAPI entrypoint
+├── tests/              # pytest test suite
+├── web/                # Web frontend assets
+├── config.py           # Runtime configuration
+├── pyproject.toml      # Package metadata & pytest config
+└── requirements.txt    # Python dependencies
 ```
 
-### 2. Web UI & FastAPI Server
+## Design Decisions & Known Limitations
 
-```bash
-uvicorn notes_summarizer.api:app --reload
-```
+- **Local-only processing**: Runs offline without external LLM API keys by default.
 
-Open `http://127.0.0.1:8000` in your browser to paste notes or upload `.txt`, `.md`, or `.pdf` files.
+## Contributing
 
-### 3. Python API
-
-```python
-from notes_summarizer.pipeline import summarize_file
-
-report = summarize_file("samples/meeting_notes.md", length="short", mode="all")
-for item in report.summary:
-    print(item.text, item.source_lines)
-```
-
----
-
-## Running Tests
-
-```bash
-pytest -v
-```
-
----
-
-## How to Extend
-
-- **Add a new summarizer**: Subclass `Summarizer` in `src/notes_summarizer/summarizers/base.py` and implement `summarize(segments, num_sentences) -> SummaryResult`.
-- **Add a new file format**: Add a loader function in `src/notes_summarizer/ingestion/loaders.py` and register its extension in `SUPPORTED_EXTENSIONS`.
-- **Add a new extractor**: Create a module in `src/notes_summarizer/extractors/` returning frozen dataclasses with `source_lines: tuple[int, ...]`, then wire it into `pipeline.py`.
+1. Fork the repository and create a feature branch.
+2. Run `pytest` before opening a pull request.
